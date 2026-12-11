@@ -11,9 +11,26 @@ android {
         applicationId "net.leviro.ringer"
         minSdk 29                 // Android 10 (call-screening role is the number source)
         targetSdk 36              // Android 16, current Google Play requirement
-        versionCode 2             // must stay above the installed 1.0 (versionCode 1)
-        versionName "1.1"
+        // The release workflow passes both from the tag (v1.2.3 gives 1.2.3 and 10203).
+        // Local builds keep 2, which stays above the installed 1.0 (versionCode 1).
+        versionCode((project.findProperty('versionCode') ?: '2') as Integer)
+        versionName project.findProperty('versionName') ?: '1.1'
         resourceConfigurations += ['en', 'ar']
+    }
+
+    // Release signing comes from GitHub Actions secrets. The workflow decodes the keystore and
+    // sets these variables; a local release build without them stays unsigned.
+    def releaseKeystore = System.getenv('LEVIRO_KEYSTORE_FILE')
+    signingConfigs {
+        if (releaseKeystore) {
+            release {
+                storeFile file(releaseKeystore)
+                storeType 'pkcs12'
+                storePassword System.getenv('LEVIRO_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('LEVIRO_KEY_ALIAS') ?: 'leviro'
+                keyPassword System.getenv('LEVIRO_KEYSTORE_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
@@ -24,6 +41,7 @@ android {
         }
         release {
             minifyEnabled false   // keep simple for sideloading; no networking to obfuscate
+            if (releaseKeystore) signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

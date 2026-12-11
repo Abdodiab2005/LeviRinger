@@ -51,9 +51,30 @@ installs next to a release `net.leviro.ringer` and never touches its data:
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-A release build (`net.leviro.ringer`, versionCode 2) needs a signing key. The phone currently
-has a 1.0 build signed with a different debug key, so updating that install needs the original
-key; uninstalling it would erase its contact list.
+## Release
+
+GitHub Actions builds, tests, signs and publishes the release APK (`net.leviro.ringer`) when a
+tag like `v1.2.0` is pushed (`.github/workflows/release.yml`). The tag sets versionName 1.2.0
+and versionCode 10200 (major × 10000 + minor × 100 + patch), so each new tag installs over the
+last one. The GitHub release gets `LeviroRinger-1.2.0.apk` and its SHA-256 file.
+
+One-time setup creates the release key and stores it in the repository's Actions secrets
+(`LEVIRO_KEYSTORE_BASE64`, `LEVIRO_KEYSTORE_PASSWORD`). The script asks for the password:
+
+```bash
+bash scripts/setup-release-signing.sh   # key file: ~/.config/leviro/leviro-release.p12
+```
+
+Back up the key file and its password outside this computer. Every later update of the
+installed app must carry the same signature; a lost key means uninstalling and losing the
+contact list.
+
+```bash
+git tag v1.2.0 && git push origin v1.2.0
+```
+
+The phone's old 1.0 release is signed with a different debug key, so the first signed release
+installs only after uninstalling it. Contacts saved in the debug app stay in the debug app.
 
 ## First run: setup
 
