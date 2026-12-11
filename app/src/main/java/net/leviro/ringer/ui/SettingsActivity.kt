@@ -16,6 +16,7 @@ import com.google.android.material.timepicker.TimeFormat
 import net.leviro.ringer.R
 import net.leviro.ringer.databinding.ActivitySettingsBinding
 import net.leviro.ringer.util.AlarmController
+import net.leviro.ringer.util.LocaleHelper
 import net.leviro.ringer.util.Prefs
 import net.leviro.ringer.util.RingtoneStore
 import java.io.File
@@ -120,11 +121,8 @@ class SettingsActivity : BaseActivity() {
                 R.id.btnLangAr -> "ar"
                 else -> ""
             }
-            if (chosen != prefs.language) {
-                prefs.language = chosen
-                // Recreate so the new locale takes effect immediately.
-                recreate()
-            }
+            // AppCompat recreates every open screen, Home included, in the new language.
+            if (chosen != prefs.language) LocaleHelper.change(this, chosen)
         }
     }
 

@@ -31,11 +31,13 @@ class AlertActivity : AppCompatActivity() {
     }
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(LocaleHelper.wrap(newBase))
+        LocaleHelper.beforeCreate(newBase)
+        super.attachBaseContext(newBase)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocaleHelper.afterCreate(this)
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         setVolumeControlStream(AudioManager.STREAM_ALARM)

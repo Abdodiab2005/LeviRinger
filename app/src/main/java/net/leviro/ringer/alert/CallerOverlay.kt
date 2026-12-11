@@ -137,8 +137,6 @@ internal class CallerCard(
     private var maxTop = 0
     private var placement: CallerCardPlacement? = null
     private var legacyInsets: WindowInsetsCompat? = null
-    private var legacyLeftGestureInset = 0
-    private var legacyRightGestureInset = 0
     private var pulse: ValueAnimator? = null
     private var playing = false
     private var visible = false
@@ -153,16 +151,8 @@ internal class CallerCard(
         binding.btnClose.setOnClickListener { dismiss() }
         installGestures(dismiss)
         if (Build.VERSION.SDK_INT < 30) {
+            // Android 10 has no window metrics; the window's own insets give the bars and cutout.
             ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
-                // Android 10 reports overlap with this window. Keep the recovered display
-                // inset after the card moves away from the gesture area.
-                placement?.let { current ->
-                    val gestures = insets.getInsets(WindowInsetsCompat.Type.systemGestures())
-                    val left = (displayWidth - current.width) / 2 + current.x
-                    val right = displayWidth - left - current.width
-                    if (gestures.left > 0) legacyLeftGestureInset = maxOf(legacyLeftGestureInset, left + gestures.left)
-                    if (gestures.right > 0) legacyRightGestureInset = maxOf(legacyRightGestureInset, right + gestures.right)
-                }
                 legacyInsets = insets
                 relayout()
                 insets
@@ -209,22 +199,15 @@ internal class CallerCard(
             windowManager.defaultDisplay.getRealMetrics(metrics)
             width = metrics.widthPixels
             height = metrics.heightPixels
-            if (width != displayWidth || height != displayHeight) {
-                legacyInsets = null
-                legacyLeftGestureInset = 0
-                legacyRightGestureInset = 0
-            }
+            if (width != displayWidth || height != displayHeight) legacyInsets = null
             insets = legacyInsets
         }
-        val safeTypes = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-        val safe = insets?.getInsetsIgnoringVisibility(if (Build.VERSION.SDK_INT >= 30) {
-            safeTypes or WindowInsetsCompat.Type.systemGestures()
-        } else {
-            safeTypes
-        })
-        val left = maxOf(dp(12), safe?.left ?: 0, legacyLeftGestureInset)
-        val right = maxOf(dp(12), safe?.right ?: 0, legacyRightGestureInset)
-        val cardWidth = minOf(dp(420), (width - left - right).coerceAtLeast(1))
+        val safe = insets?.getInsetsIgnoringVisibility(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        // Full width between the side bars and cutout, which only exist in landscape.
+        val left = safe?.left ?: 0
+        val right = safe?.right ?: 0
+        val cardWidth = (width - left - right).coerceAtLeast(1)
         displayWidth = width
         displayHeight = height
         minTop = maxOf(ceil(height * 0.12).toInt(), safe?.top ?: 0)
