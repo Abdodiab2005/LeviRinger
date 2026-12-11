@@ -26,6 +26,13 @@ normally, it stays quiet so you never hear two ringtones. Built by Leviro (levir
 4. The alert stops when you answer, decline or the caller hangs up, when you press **Stop alert**
    in the notification or on the caller card, when you press a volume key, when you pull down the
    notification shade, or after 3 minutes.
+5. The caller card shows the contact's name, number and note. With "Display over other apps"
+   granted and the phone unlocked, it floats over the call screen like a caller-ID app. It starts
+   at 28% of the screen height so it leaves the call notification's Answer and Decline buttons
+   uncovered. Drag it up or down (it stays between 12% and 72% of the screen height) and it keeps
+   that place for the next call. The close button or a sideways swipe hides the card and the
+   alert keeps playing. On a locked phone, or without that permission, the same card opens as a
+   full-screen alert, because Android hides app overlays while the lock screen shows.
 
 ## Build
 
@@ -57,8 +64,10 @@ The Setup screen opens on first launch and from Home or Settings:
    caller-ID or spam app.
 3. **Battery optimization off.** Android only lets the alert start from the background during a
    call when this is off. Without it you get a notification but no automatic sound.
-4. **Full-screen alerts** (optional, Android 14+): shows the caller card over the lock screen.
-5. **Auto-start** on realme, Xiaomi, Oppo, Vivo, Huawei, Samsung and similar phones.
+4. **Display over other apps** (optional): shows the caller card over the call screen while
+   the phone is unlocked.
+5. **Full-screen alerts** (optional, Android 14+): shows the caller card over the lock screen.
+6. **Auto-start** on realme, Xiaomi, Oppo, Vivo, Huawei, Samsung and similar phones.
 
 Home shows "Active" or "Paused", what setup is still missing, and whether the global schedule
 is active right now.

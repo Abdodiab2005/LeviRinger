@@ -32,7 +32,7 @@ Branch: `feat/ringer-recovery`. Orchestrator: Claude Code (Opus 5.5). Updated du
 5. Delay 0 to 30 s runs after the screening response, inside the foreground service. Rules are re-checked at playback time.
 6. Loudness: per-app MediaPlayer gain 0 to 100%. Raising the shared alarm stream is opt-in, default off (installed build always did it).
 7. Volume keys stop the alert only while Leviro's card is focused. Notification Stop is the dependable path.
-8. No overlay, Accessibility, call log, dialer role, or DND policy changes.
+8. No Accessibility, call log, dialer role, or DND policy changes. The owner asked for a caller-ID style card (December 2026), so the optional "Display over other apps" permission now draws the caller card over an unlocked phone.
 9. Debug build installs as `net.leviro.ringer.debug`; the installed `net.leviro.ringer` is never replaced during development.
 
 ## Constraints discovered
@@ -43,7 +43,7 @@ Branch: `feat/ringer-recovery`. Orchestrator: Claude Code (Opus 5.5). Updated du
 ## Play readiness (not submitted, no approval assumed)
 
 - Target API 36 meets the rule in force since 2026-08-31.
-- Permissions: READ_PHONE_STATE, READ_CONTACTS, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, WAKE_LOCK, VIBRATE, USE_FULL_SCREEN_INTENT, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS. No call-log, overlay, Accessibility or DND-policy permission.
+- Permissions: READ_PHONE_STATE, READ_CONTACTS, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, WAKE_LOCK, VIBRATE, USE_FULL_SCREEN_INTENT, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, SYSTEM_ALERT_WINDOW (optional caller card overlay). No call-log, Accessibility or DND-policy permission.
 - Declarations needed in Play Console: specialUse foreground service (subtype text is in the manifest), full-screen intent (app is not a calling/alarm core app, so expect the default grant to be off; the app degrades to a notification), battery-optimization request justification (Play lint `BatteryLife` warning; acceptable-use eligibility is a review risk).
 - Data safety: no data leaves the device, no INTERNET permission, `allowBackup=false`. Lint notes that Android 12+ device-to-device transfer needs `dataExtractionRules` to be excluded too; not added.
 - A release signing key is required. The installed 1.0 build uses a different debug key.
@@ -53,7 +53,7 @@ Branch: `feat/ringer-recovery`. Orchestrator: Claude Code (Opus 5.5). Updated du
 - Automatic sound needs the battery-optimization exemption (documented FGS background-start exemption).
 - DND modes that block alarms silence the alert; DND that already lets the caller ring can produce a double sound.
 - Volume keys stop the alert only while Leviro's card is focused. On the first real call the volume key did not stop it, and the card was not on screen.
-- With the phone unlocked and in use, Android shows the full-screen intent as a heads-up notification, so the caller card does not open by itself. The card over the screen needs a locked or screen-off phone (to retest). Showing it over an unlocked phone would need the overlay permission, excluded by decision 8.
+- With the phone unlocked and in use, Android shows the full-screen intent as a heads-up notification, so the caller card does not open by itself. The card over the screen needs a locked or screen-off phone (to retest). With the optional overlay permission, the service draws the card over an unlocked phone (decision 8).
 - Per-contact weekdays and a per-contact vibrate Default/On/Off are not implemented. A contact cannot turn vibrate-only off while the Settings default is on.
 - Caller card and its touch pass-through over the system call screen are unverified on a real call.
 - When the background service start is refused, the fallback notification keeps its "sounds in N s" text until the call ends or the card is opened.
