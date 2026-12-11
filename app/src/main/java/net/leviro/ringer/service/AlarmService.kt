@@ -1,5 +1,6 @@
 package net.leviro.ringer.service
 
+import android.app.KeyguardManager
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -19,6 +20,7 @@ import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.core.app.ServiceCompat
+import net.leviro.ringer.alert.CallerOverlay
 import net.leviro.ringer.util.AlarmController
 import net.leviro.ringer.util.Const
 import net.leviro.ringer.util.Notifications
@@ -27,6 +29,7 @@ import java.io.File
 
 /** Holds playback resources only while the controller owns a live generation. */
 class AlarmService : Service() {
+    private val callerOverlay = CallerOverlay(this)
     private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -64,9 +67,12 @@ class AlarmService : Service() {
     internal fun alert(call: AlarmController.CallAlert) {
         if (!AlarmController.playbackAllowed(call.generation)) return
         Log.i(TAG, "generation=${call.generation} alert start gain=${call.volumePercent}")
+        // Android hides app overlays while the lock screen shows, so a locked phone gets the full-screen card.
+        val overlayShown = call.showCard && Settings.canDrawOverlays(this) &&
+            !getSystemService(KeyguardManager::class.java).isKeyguardLocked && callerOverlay.show(call)
         ServiceCompat.startForeground(this, Const.NOTIF_ALERT,
             Notifications.build(this, call, waiting = false,
-                fullScreen = call.showCard && Notifications.canUseFullScreenIntent(this),
+                fullScreen = call.showCard && !overlayShown && Notifications.canUseFullScreenIntent(this),
                 channel = Const.CHANNEL_ALERT),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
         watchSilencing(call.generation)
@@ -187,6 +193,7 @@ class AlarmService : Service() {
 
     /** Synchronous cleanup prevents an old service exit from touching a newer player's resources. */
     internal fun releaseAlert() {
+        callerOverlay.hide()
         generation = null
         silenceWatch?.let { getSystemService(AudioManager::class.java).unregisterAudioPlaybackCallback(it) }
         silenceWatch = null

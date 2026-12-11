@@ -1,0 +1,6 @@
+<resources>
+    <color name="caller_gradient_start">#00505A</color>
+    <color name="caller_gradient_end">#0097A7</color>
+    <color name="caller_header_foreground">#FFFFFF</color>
+    <color name="caller_header_scrim">#66002A31</color>
+</resources>

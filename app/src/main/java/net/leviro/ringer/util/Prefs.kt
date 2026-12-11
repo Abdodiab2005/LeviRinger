@@ -1,6 +1,7 @@
 package net.leviro.ringer.util
 
 import android.content.Context
+import androidx.core.content.edit
 
 /** Simple global settings store (defaults + language). Whitelist lives in SQLite. */
 class Prefs(context: Context) {
@@ -71,10 +72,17 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_ALERT_WHEN_RINGING, false)
         set(value) = sp.edit().putBoolean(KEY_ALERT_WHEN_RINGING, value).apply()
 
-    /** Show the caller card activity (full-screen intent) in addition to the notification. */
+    /** Show the caller card in addition to the notification. */
     var showAlertCard: Boolean
         get() = sp.getBoolean(KEY_SHOW_ALERT_CARD, true)
         set(value) = sp.edit().putBoolean(KEY_SHOW_ALERT_CARD, value).apply()
+
+    /** Top of the caller card, as a fraction of the display height. */
+    var callerCardTopFraction: Float
+        get() = sp.getFloat(KEY_CALLER_CARD_TOP, 0.28f)
+        set(value) {
+            sp.edit { putFloat(KEY_CALLER_CARD_TOP, value) }
+        }
 
     companion object {
         const val ALL_DAYS = 0x7F
@@ -97,5 +105,6 @@ class Prefs(context: Context) {
         private const val KEY_BOOST_ALARM = "boost_alarm_volume"
         private const val KEY_ALERT_WHEN_RINGING = "alert_when_ringing"
         private const val KEY_SHOW_ALERT_CARD = "show_alert_card"
+        private const val KEY_CALLER_CARD_TOP = "caller_card_top_fraction"
     }
 }

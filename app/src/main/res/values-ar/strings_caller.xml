@@ -1,0 +1,18 @@
+<resources>
+    <string name="caller_priority_badge">ليفرو · متصل ذو أولوية</string>
+    <string name="caller_close">إغلاق بطاقة المتصل</string>
+    <string name="caller_playing">التنبيه يعمل الآن</string>
+    <string name="caller_waiting">في انتظار بدء التنبيه</string>
+    <string name="perm_overlay_title">العرض فوق التطبيقات الأخرى</string>
+    <string name="perm_overlay_desc">يُظهر بطاقة المتصل فوق شاشة المكالمة مثل تطبيقات معرفة المتصل</string>
+    <string name="setup_checklist_intro">اضبط تنبيهات الأولوية. العرض فوق التطبيقات الأخرى والتنبيهات بملء الشاشة اختياريان.</string>
+    <string name="setup_status_granted">تم منح الإذن</string>
+    <string name="setup_status_pending">يتطلب الإعداد</string>
+    <string name="setup_status_manual">تحقّق من إعدادات الجهاز</string>
+    <string name="setup_setting_unavailable">هذا الإعداد غير متاح على هاتفك.</string>
+    <string name="setup_runtime_reason">يتيح التعرّف على المتصل وعرض التنبيهات.</string>
+    <string name="setup_role_reason">يتيح لليفرو قراءة رقم المتصل.</string>
+    <string name="setup_battery_reason">يسمح ببدء التنبيهات في الخلفية.</string>
+    <string name="setup_fullscreen_reason">يُظهر بطاقة المتصل على شاشة القفل.</string>
+    <string name="setup_autostart_reason">يسمح ببدء التنبيهات على هذا الجهاز.</string>
+</resources>
