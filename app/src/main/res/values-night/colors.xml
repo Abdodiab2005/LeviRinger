@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 Dark Palette (Teal brand) -->
+    <color name="md_theme_primary">#4FD8EB</color>
+    <color name="md_theme_onPrimary">#00363D</color>
+    <color name="md_theme_primaryContainer">#004F58</color>
+    <color name="md_theme_onPrimaryContainer">#9EEFFD</color>
+
+    <color name="md_theme_secondary">#B1CBD0</color>
+    <color name="md_theme_onSecondary">#1C3438</color>
+    <color name="md_theme_secondaryContainer">#334B4F</color>
+    <color name="md_theme_onSecondaryContainer">#CDE7EC</color>
+
+    <color name="md_theme_tertiary">#BAC6EA</color>
+    <color name="md_theme_onTertiary">#24304D</color>
+    <color name="md_theme_tertiaryContainer">#3B4664</color>
+    <color name="md_theme_onTertiaryContainer">#DAE2FF</color>
+
+    <color name="md_theme_error">#FFB4AB</color>
+    <color name="md_theme_onError">#690005</color>
+    <color name="md_theme_errorContainer">#93000A</color>
+    <color name="md_theme_onErrorContainer">#FFDAD6</color>
+
+    <color name="md_theme_surface">#0E1415</color>
+    <color name="md_theme_onSurface">#DEE3E5</color>
+    <color name="md_theme_surfaceVariant">#3F484A</color>
+    <color name="md_theme_onSurfaceVariant">#BFC8CA</color>
+
+    <color name="md_theme_outline">#899294</color>
+    <color name="md_theme_outlineVariant">#3F484A</color>
+
+    <color name="md_theme_surfaceContainerLowest">#090F10</color>
+    <color name="md_theme_surfaceContainerLow">#171D1E</color>
+    <color name="md_theme_surfaceContainer">#1B2122</color>
+    <color name="md_theme_surfaceContainerHigh">#252B2C</color>
+    <color name="md_theme_surfaceContainerHighest">#303637</color>
+
+    <color name="md_theme_inverseSurface">#DEE3E5</color>
+    <color name="md_theme_inverseOnSurface">#2B3133</color>
+    <color name="md_theme_inversePrimary">#006874</color>
+
+    <!-- 6 tonal container pairs for caller initials avatars (Dark) -->
+    <color name="avatar_bg_1">#004F58</color>
+    <color name="avatar_fg_1">#9EEFFD</color>
+    <color name="avatar_bg_2">#3B4664</color>
+    <color name="avatar_fg_2">#DAE2FF</color>
+    <color name="avatar_bg_3">#1F4F35</color>
+    <color name="avatar_fg_3">#C4EED0</color>
+    <color name="avatar_bg_4">#584419</color>
+    <color name="avatar_fg_4">#FFDEA6</color>
+    <color name="avatar_bg_5">#633B48</color>
+    <color name="avatar_fg_5">#FFD9E2</color>
+    <color name="avatar_bg_6">#4F378B</color>
+    <color name="avatar_fg_6">#EADDFF</color>
+
+    <!-- Legacy aliases kept for files outside this redesign scope -->
+    <color name="bg">@color/md_theme_surface</color>
+    <color name="surface">@color/md_theme_surfaceContainer</color>
+    <color name="surface_variant">@color/md_theme_surfaceVariant</color>
+    <color name="on_bg">@color/md_theme_onSurface</color>
+    <color name="on_surface_muted">@color/md_theme_onSurfaceVariant</color>
+    <color name="neon">@color/md_theme_primary</color>
+    <color name="neon_dim">@color/md_theme_secondary</color>
+    <color name="accent_green">@color/md_theme_primary</color>
+    <color name="danger">@color/md_theme_error</color>
+</resources>

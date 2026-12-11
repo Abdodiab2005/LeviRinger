@@ -1,15 +1,20 @@
 package net.leviro.ringer.ui
 
 import android.app.Activity
-import android.app.TimePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
-import android.widget.Toast
 import android.view.View
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.text.BidiFormatter
+import androidx.core.text.TextDirectionHeuristicsCompat
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import net.leviro.ringer.R
 import net.leviro.ringer.databinding.ActivityAddContactBinding
 import net.leviro.ringer.db.Vip
@@ -34,6 +39,7 @@ class AddContactActivity : BaseActivity() {
     private var endTime: String? = null
     private var volumePercent: Int? = null
     private var delaySeconds: Int? = null
+    private var overridesExpanded = false
 
     private val pickContact = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -64,6 +70,38 @@ class AddContactActivity : BaseActivity() {
             binding.toolbar.title = getString(R.string.add_contact)
             binding.swEnabled.isChecked = true
         }
+
+        binding.toolbar.menu.findItem(R.id.action_delete)?.isVisible = (existing != null)
+        binding.toolbar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_save -> {
+                    save(); true
+                }
+                R.id.action_delete -> {
+                    existing?.let(::confirmDelete); true
+                }
+                else -> false
+            }
+        }
+
+        binding.editName.doAfterTextChanged { binding.tilName.error = null }
+        binding.editNumber.doAfterTextChanged { binding.tilNumber.error = null }
+
+        binding.rowEnabled.setOnClickListener { binding.swEnabled.toggle() }
+        binding.rowVibrateOnly.setOnClickListener { binding.swVibrateOnly.toggle() }
+        binding.rowCustomVolume.setOnClickListener { binding.swCustomVolume.toggle() }
+        binding.rowCustomDelay.setOnClickListener { binding.swCustomDelay.toggle() }
+
+        binding.rowOverridesHeader.setOnClickListener {
+            overridesExpanded = !overridesExpanded
+            binding.layoutOverridesContent.visibility =
+                if (overridesExpanded) View.VISIBLE else View.GONE
+            binding.imgOverridesChevron.animate()
+                .rotation(if (overridesExpanded) 180f else 0f)
+                .setDuration(180)
+                .start()
+        }
+
         refreshTimeButtons()
         setupOverrides(existing)
 
@@ -87,7 +125,19 @@ class AddContactActivity : BaseActivity() {
             endTime = null
             refreshTimeButtons()
         }
-        binding.btnSave.setOnClickListener { save() }
+    }
+
+    private fun confirmDelete(vip: Vip) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.delete_title, vip.name))
+            .setMessage(R.string.delete_message)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                dao.delete(vip.id)
+                AlarmController.onConfigChanged(this)
+                finish()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun fill(vip: Vip) {
@@ -134,6 +184,14 @@ class AddContactActivity : BaseActivity() {
             delaySeconds = value.toInt()
             refreshOverrides()
         }
+
+        val toggleListener = MaterialButtonToggleGroup.OnButtonCheckedListener { _, _, isChecked ->
+            if (isChecked) refreshOverridesSummary()
+        }
+        binding.toggleRingAlso.addOnButtonCheckedListener(toggleListener)
+        binding.toggleShowCard.addOnButtonCheckedListener(toggleListener)
+        binding.toggleBoost.addOnButtonCheckedListener(toggleListener)
+
         binding.btnPreview.setOnClickListener { togglePreview() }
     }
 
@@ -144,6 +202,21 @@ class AddContactActivity : BaseActivity() {
         binding.layoutCustomDelay.visibility = if (delay != null) View.VISIBLE else View.GONE
         binding.txtVolumeLabel.text = getString(R.string.volume_label_fmt, volume ?: prefs.alertVolumePercent)
         binding.txtDelayLabel.text = getString(R.string.delay_label_fmt, delay ?: prefs.alertDelaySeconds)
+        refreshOverridesSummary()
+    }
+
+    private fun refreshOverridesSummary() {
+        var count = 0
+        if (volumePercent != null) count++
+        if (delaySeconds != null) count++
+        if (binding.toggleRingAlso.override() != null) count++
+        if (binding.toggleShowCard.override() != null) count++
+        if (binding.toggleBoost.override() != null) count++
+        binding.txtOverridesSummary.text = if (count == 0) {
+            getString(R.string.overrides_none)
+        } else {
+            resources.getQuantityString(R.plurals.overrides_count, count, count)
+        }
     }
 
     /** Plays this contact's sound at its own volume, so the level can be judged before saving. */
@@ -156,11 +229,13 @@ class AddContactActivity : BaseActivity() {
         preview.start(path?.let { Uri.fromFile(File(it)) } ?: RingtoneStore.defaultAlarmUri(),
             volumePercent ?: prefs.alertVolumePercent)
         binding.btnPreview.setText(R.string.preview_stop)
+        binding.btnPreview.setIconResource(R.drawable.ic_stop)
     }
 
     private fun stopPreview() {
         preview.stop()
         binding.btnPreview.setText(R.string.preview)
+        binding.btnPreview.setIconResource(R.drawable.ic_play_arrow)
     }
 
     override fun onStop() {
@@ -187,9 +262,13 @@ class AddContactActivity : BaseActivity() {
                 if (c.moveToFirst()) {
                     val number = c.getString(0)
                     val name = c.getString(1)
-                    if (!number.isNullOrBlank()) binding.editNumber.setText(number)
+                    if (!number.isNullOrBlank()) {
+                        binding.editNumber.setText(number)
+                        binding.tilNumber.error = null
+                    }
                     if (!name.isNullOrBlank() && binding.editName.text.isNullOrBlank()) {
                         binding.editName.setText(name)
+                        binding.tilName.error = null
                     }
                 }
             }
@@ -218,31 +297,57 @@ class AddContactActivity : BaseActivity() {
             getString(R.string.ringtone_custom)
         }
 
-    /** 24-hour picker. Unset start defaults to 00:00 and unset end to 23:59, like the installed build. */
+    /** 24-hour MaterialTimePicker. Unset start defaults to 00:00 and unset end to 23:59. */
     private fun pickTime(isStart: Boolean) {
         val current = if (isStart) startTime else endTime
         val parts = current?.split(":")
         val defaultHour = if (isStart) 0 else 23
         val defaultMinute = if (isStart) 0 else 59
-        val hour = parts?.getOrNull(0)?.toIntOrNull() ?: defaultHour
-        val minute = parts?.getOrNull(1)?.toIntOrNull() ?: defaultMinute
-        TimePickerDialog(this, { _, h, m ->
-            val value = String.format(Locale.US, "%02d:%02d", h, m)
+        val hour = (parts?.getOrNull(0)?.toIntOrNull() ?: defaultHour).coerceIn(0, 23)
+        val minute = (parts?.getOrNull(1)?.toIntOrNull() ?: defaultMinute).coerceIn(0, 59)
+
+        val picker = MaterialTimePicker.Builder()
+            .setTimeFormat(TimeFormat.CLOCK_24H)
+            .setHour(hour)
+            .setMinute(minute)
+            .setTitleText(if (isStart) R.string.start_time else R.string.end_time)
+            .build()
+        picker.addOnPositiveButtonClickListener {
+            val value = String.format(Locale.US, "%02d:%02d", picker.hour, picker.minute)
             if (isStart) startTime = value else endTime = value
             refreshTimeButtons()
-        }, hour, minute, true).show()
+        }
+        picker.show(supportFragmentManager, if (isStart) "contact_start_time" else "contact_end_time")
     }
 
     private fun refreshTimeButtons() {
-        binding.btnStartTime.text = startTime ?: getString(R.string.start_time)
-        binding.btnEndTime.text = endTime ?: getString(R.string.end_time)
+        val bidi = BidiFormatter.getInstance()
+        binding.btnStartTime.text = startTime?.let {
+            bidi.unicodeWrap(it, TextDirectionHeuristicsCompat.LTR)
+        } ?: getString(R.string.start_time)
+        binding.btnEndTime.text = endTime?.let {
+            bidi.unicodeWrap(it, TextDirectionHeuristicsCompat.LTR)
+        } ?: getString(R.string.end_time)
+        binding.btnClearSchedule.visibility =
+            if (startTime != null || endTime != null) View.VISIBLE else View.GONE
     }
 
     private fun save() {
+        binding.tilName.error = null
+        binding.tilNumber.error = null
+
         val name = binding.editName.text?.toString()?.trim().orEmpty()
         val number = binding.editNumber.text?.toString()?.trim().orEmpty()
-        if (name.isEmpty()) { binding.editName.error = getString(R.string.required); return }
-        if (number.isEmpty()) { binding.editNumber.error = getString(R.string.required); return }
+        if (name.isEmpty()) {
+            binding.tilName.error = getString(R.string.required)
+            binding.editName.requestFocus()
+            return
+        }
+        if (number.isEmpty()) {
+            binding.tilNumber.error = getString(R.string.required)
+            binding.editNumber.requestFocus()
+            return
+        }
         if ((startTime == null) != (endTime == null)) {
             Toast.makeText(this, R.string.schedule_both_required, Toast.LENGTH_SHORT).show()
             return
@@ -251,7 +356,8 @@ class AddContactActivity : BaseActivity() {
             it.id != editingId && PhoneMatch.matches(number, it.number)
         }
         if (duplicate) {
-            binding.editNumber.error = getString(R.string.duplicate_number)
+            binding.tilNumber.error = getString(R.string.duplicate_number)
+            binding.editNumber.requestFocus()
             return
         }
 

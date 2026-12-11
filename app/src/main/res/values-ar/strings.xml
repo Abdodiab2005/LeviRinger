@@ -136,4 +136,24 @@
     <string name="override_off">إيقاف</string>
     <string name="item_volume_fmt">الصوت %1$d%%</string>
     <string name="item_delay_fmt">المهلة %1$d ث</string>
+
+    <!-- Material 3 redesign additions -->
+    <string name="add_caller">إضافة متصل</string>
+    <string name="priority_callers_section">المتصلون ذوو الأولوية</string>
+    <string name="empty_title">لا يوجد متصلون ذوو أولوية بعد</string>
+    <string name="empty_subtitle">أضف من يجب أن يصل إليك حتى والهاتف صامت.</string>
+    <string name="section_contact">جهة الاتصال</string>
+    <string name="alert_behavior_section">سلوك التنبيه</string>
+    <string name="schedule_section">الجدول الزمني</string>
+    <string name="lang_system_short">النظام</string>
+    <string name="overrides_none">الكل يتبع الإعدادات الافتراضية</string>
+    <plurals name="overrides_count">
+        <item quantity="zero">لا توجد تخصيصات</item>
+        <item quantity="one">تخصيص واحد</item>
+        <item quantity="two">تخصيصان</item>
+        <item quantity="few">%1$d تخصيصات</item>
+        <item quantity="many">%1$d تخصيصًا</item>
+        <item quantity="other">%1$d تخصيص</item>
+    </plurals>
+    <string name="navigate_back">رجوع</string>
 </resources>

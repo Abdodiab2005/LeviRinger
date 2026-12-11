@@ -136,4 +136,20 @@
     <string name="override_off">Off</string>
     <string name="item_volume_fmt">Volume %1$d%%</string>
     <string name="item_delay_fmt">Delay %1$d s</string>
+
+    <!-- Material 3 redesign additions -->
+    <string name="add_caller">Add caller</string>
+    <string name="priority_callers_section">Priority callers</string>
+    <string name="empty_title">No priority callers yet</string>
+    <string name="empty_subtitle">Add someone who should reach you even on silent.</string>
+    <string name="section_contact">Contact</string>
+    <string name="alert_behavior_section">Alert behavior</string>
+    <string name="schedule_section">Schedule</string>
+    <string name="lang_system_short">System</string>
+    <string name="overrides_none">All following Settings defaults</string>
+    <plurals name="overrides_count">
+        <item quantity="one">%1$d custom override</item>
+        <item quantity="other">%1$d custom overrides</item>
+    </plurals>
+    <string name="navigate_back">Back</string>
 </resources>

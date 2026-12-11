@@ -1,14 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0B0F14</color>
-    <color name="surface">#121821</color>
-    <color name="surface_variant">#1B2430</color>
-    <color name="on_bg">#E6EDF3</color>
-    <color name="on_surface_muted">#8B98A5</color>
-    <color name="neon">#00E5FF</color>
-    <color name="neon_dim">#0097A7</color>
-    <color name="accent_green">#00E676</color>
-    <color name="danger">#FF5252</color>
+    <!-- Material 3 Light Palette (Teal brand) -->
+    <color name="md_theme_primary">#006874</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#9EEFFD</color>
+    <color name="md_theme_onPrimaryContainer">#001F24</color>
+
+    <color name="md_theme_secondary">#4A6267</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_secondaryContainer">#CDE7EC</color>
+    <color name="md_theme_onSecondaryContainer">#051F23</color>
+
+    <color name="md_theme_tertiary">#525E7D</color>
+    <color name="md_theme_onTertiary">#FFFFFF</color>
+    <color name="md_theme_tertiaryContainer">#DAE2FF</color>
+    <color name="md_theme_onTertiaryContainer">#0E1B37</color>
+
+    <color name="md_theme_error">#BA1A1A</color>
+    <color name="md_theme_onError">#FFFFFF</color>
+    <color name="md_theme_errorContainer">#FFDAD6</color>
+    <color name="md_theme_onErrorContainer">#410002</color>
+
+    <color name="md_theme_surface">#F5FAFB</color>
+    <color name="md_theme_onSurface">#171D1E</color>
+    <color name="md_theme_surfaceVariant">#DBE4E6</color>
+    <color name="md_theme_onSurfaceVariant">#3F484A</color>
+
+    <color name="md_theme_outline">#6F797A</color>
+    <color name="md_theme_outlineVariant">#BFC8CA</color>
+
+    <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
+    <color name="md_theme_surfaceContainerLow">#EFF5F6</color>
+    <color name="md_theme_surfaceContainer">#E9EFF0</color>
+    <color name="md_theme_surfaceContainerHigh">#E3E9EA</color>
+    <color name="md_theme_surfaceContainerHighest">#DEE3E5</color>
+
+    <color name="md_theme_inverseSurface">#2B3133</color>
+    <color name="md_theme_inverseOnSurface">#ECF2F3</color>
+    <color name="md_theme_inversePrimary">#4FD8EB</color>
+
+    <!-- 6 tonal container pairs for caller initials avatars (Light) -->
+    <color name="avatar_bg_1">#9EEFFD</color>
+    <color name="avatar_fg_1">#001F24</color>
+    <color name="avatar_bg_2">#DAE2FF</color>
+    <color name="avatar_fg_2">#0E1B37</color>
+    <color name="avatar_bg_3">#C4EED0</color>
+    <color name="avatar_fg_3">#072711</color>
+    <color name="avatar_bg_4">#FFDEA6</color>
+    <color name="avatar_fg_4">#271900</color>
+    <color name="avatar_bg_5">#FFD9E2</color>
+    <color name="avatar_fg_5">#3E001D</color>
+    <color name="avatar_bg_6">#EADDFF</color>
+    <color name="avatar_fg_6">#21005D</color>
+
+    <!-- Legacy aliases kept for files outside this redesign scope -->
+    <color name="bg">@color/md_theme_surface</color>
+    <color name="surface">@color/md_theme_surfaceContainer</color>
+    <color name="surface_variant">@color/md_theme_surfaceVariant</color>
+    <color name="on_bg">@color/md_theme_onSurface</color>
+    <color name="on_surface_muted">@color/md_theme_onSurfaceVariant</color>
+    <color name="neon">@color/md_theme_primary</color>
+    <color name="neon_dim">@color/md_theme_secondary</color>
+    <color name="accent_green">@color/md_theme_primary</color>
+    <color name="danger">@color/md_theme_error</color>
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
 </resources>
