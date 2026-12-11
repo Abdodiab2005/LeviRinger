@@ -52,6 +52,11 @@ object PermissionHelper {
             data = Uri.parse("package:${context.packageName}")
         }
 
+    fun canDrawOverlays(context: Context): Boolean = Settings.canDrawOverlays(context)
+
+    fun overlayPermissionIntent(context: Context): Intent =
+        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))
+
     // ---- Full-screen intent (Android 14+) ----
 
     fun canUseFullScreenIntent(context: Context): Boolean {

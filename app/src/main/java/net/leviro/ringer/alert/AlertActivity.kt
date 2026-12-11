@@ -7,23 +7,21 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.os.Bundle
 import android.util.Log
-import android.view.Gravity
 import android.view.KeyEvent
-import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import net.leviro.ringer.R
 import net.leviro.ringer.databinding.ActivityAlertBinding
 import net.leviro.ringer.util.AlarmController
 import net.leviro.ringer.util.Const
+import net.leviro.ringer.util.LocaleHelper
 
 /** A small non-modal card leaves the system's Answer and Decline controls usable. */
 class AlertActivity : AppCompatActivity() {
-    private lateinit var binding: ActivityAlertBinding
+    private lateinit var card: CallerCard
     private var generation = -1L
     private val stopReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -32,30 +30,27 @@ class AlertActivity : AppCompatActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         setVolumeControlStream(AudioManager.STREAM_ALARM)
         window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        binding = ActivityAlertBinding.inflate(layoutInflater)
+        val themed = ContextThemeWrapper(this, R.style.Theme_LeviRinger_Caller)
+        val binding = ActivityAlertBinding.inflate(layoutInflater.cloneInContext(themed))
         setContentView(binding.root)
-        window.setGravity(Gravity.TOP)
-        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
-        val left = binding.root.paddingLeft
-        val top = binding.root.paddingTop
-        val right = binding.root.paddingRight
-        val bottom = binding.root.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
-            val safe = insets.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout())
-            view.setPadding(left + safe.left, top + safe.top, right + safe.right, bottom)
-            insets
+        card = CallerCard(binding.callerCard, windowManager, dismiss = ::finish) { placement ->
+            window.attributes = window.attributes.apply { placement.applyTo(this) }
         }
-        ViewCompat.requestApplyInsets(binding.root)
-        binding.btnStop.setOnClickListener { stopAlert() }
+        binding.callerCard.btnStop.setOnClickListener { stopAlert() }
         showCaller()
     }
 
@@ -67,29 +62,34 @@ class AlertActivity : AppCompatActivity() {
 
     private fun showCaller() {
         generation = intent.getLongExtra(Const.EXTRA_GENERATION, -1)
-        val name = intent.getStringExtra(Const.EXTRA_NAME).orEmpty()
-        val number = intent.getStringExtra(Const.EXTRA_NUMBER).orEmpty()
-        binding.txtName.text = name.ifBlank { number.ifBlank { getString(R.string.unknown_caller) } }
-        binding.txtNumber.text = number
-        binding.txtNumber.visibility = if (number.isBlank() || name.isBlank()) View.GONE else View.VISIBLE
-        val note = intent.getStringExtra(Const.EXTRA_NOTE)
-        binding.txtNote.text = note
-        binding.txtNote.visibility = if (note.isNullOrBlank()) View.GONE else View.VISIBLE
+        card.bind(
+            intent.getStringExtra(Const.EXTRA_NAME).orEmpty(),
+            intent.getStringExtra(Const.EXTRA_NUMBER).orEmpty(),
+            intent.getStringExtra(Const.EXTRA_NOTE),
+            playing = AlarmController.playbackAllowed(generation)
+        )
+        card.relayout()
     }
 
     override fun onStart() {
         super.onStart()
         ContextCompat.registerReceiver(this, stopReceiver, IntentFilter(Const.ACTION_STOP_ALERT),
             ContextCompat.RECEIVER_NOT_EXPORTED)
+        card.animateIn()
     }
 
     override fun onPostResume() {
         super.onPostResume()
         Log.i(TAG, "generation=$generation card resumed")
-        if (!AlarmController.resumeFromCard(this, generation)) finish()
+        if (AlarmController.resumeFromCard(this, generation)) {
+            card.setPlaying(AlarmController.playbackAllowed(generation))
+        } else {
+            finish()
+        }
     }
 
     override fun onStop() {
+        card.stopAnimations()
         unregisterReceiver(stopReceiver)
         super.onStop()
     }
