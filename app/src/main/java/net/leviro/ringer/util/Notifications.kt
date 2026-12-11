@@ -65,7 +65,8 @@ object Notifications {
                 .putExtra(Const.EXTRA_GENERATION, call.generation)
                 .putExtra(Const.EXTRA_NAME, call.name)
                 .putExtra(Const.EXTRA_NUMBER, call.number)
-                .putExtra(Const.EXTRA_NOTE, call.note),
+                .putExtra(Const.EXTRA_NOTE, call.note)
+                .putExtra(Const.EXTRA_PHOTO, call.photoPath),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getBroadcast(context, 0,
             Intent(context, StopAlertReceiver::class.java).setAction(Const.ACTION_USER_STOP)
@@ -74,6 +75,7 @@ object Notifications {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_ring)
+            .setLargeIcon(PhotoStore.load(call.photoPath, 256))
             .setContentTitle(call.name.ifBlank { call.number.ifBlank { context.getString(R.string.alert_title) } })
             .setContentText(context.getString(if (waiting) R.string.engine_waiting else R.string.engine_alerting,
                 call.delaySeconds))

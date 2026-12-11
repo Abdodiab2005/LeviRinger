@@ -156,4 +156,10 @@
         <item quantity="other">%1$d تخصيص</item>
     </plurals>
     <string name="navigate_back">رجوع</string>
+    <!-- Caller photo -->
+    <string name="photo_add">إضافة صورة</string>
+    <string name="photo_change">تغيير الصورة</string>
+    <string name="photo_remove">إزالة الصورة</string>
+    <string name="photo_failed">تعذّر استخدام هذه الصورة.</string>
+    <string name="photo_desc">صورة المتصل</string>
 </resources>

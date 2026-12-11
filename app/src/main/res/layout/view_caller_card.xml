@@ -94,6 +94,14 @@
                             android:maxLines="1"
                             android:textAppearance="?attr/textAppearanceTitleLarge"
                             android:textColor="@color/caller_header_foreground" />
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/imgPhoto"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone"
+                            app:shapeAppearanceOverlay="@style/ShapeAppearance.LeviRinger.Circle" />
                     </com.google.android.material.card.MaterialCardView>
 
                     <LinearLayout

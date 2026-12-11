@@ -27,18 +27,31 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/txtAvatar"
+            <FrameLayout
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_avatar_circle"
-                android:gravity="center"
-                android:importantForAccessibility="no"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                tools:backgroundTint="@color/avatar_bg_1"
-                tools:text="M"
-                tools:textColor="@color/avatar_fg_1" />
+                android:importantForAccessibility="noHideDescendants">
+
+                <TextView
+                    android:id="@+id/txtAvatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_avatar_circle"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                    tools:backgroundTint="@color/avatar_bg_1"
+                    tools:text="M"
+                    tools:textColor="@color/avatar_fg_1" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/imgAvatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.LeviRinger.Circle" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"

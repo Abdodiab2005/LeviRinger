@@ -50,6 +50,46 @@
                         android:layout_height="wrap_content"
                         android:text="@string/section_contact" />
 
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/imgPhoto"
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_avatar_circle"
+                        android:backgroundTint="?attr/colorSecondaryContainer"
+                        android:contentDescription="@string/photo_desc"
+                        android:scaleType="center"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.LeviRinger.Circle" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPickPhoto"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/photo_add"
+                            app:icon="@drawable/ic_add_photo"
+                            app:iconGravity="textStart" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRemovePhoto"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:minHeight="48dp"
+                            android:text="@string/photo_remove"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilName"
                         style="@style/Widget.LeviRinger.TextInputLayout"

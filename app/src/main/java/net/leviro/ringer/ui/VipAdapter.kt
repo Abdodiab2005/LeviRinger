@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import net.leviro.ringer.R
 import net.leviro.ringer.databinding.ItemVipBinding
 import net.leviro.ringer.db.Vip
+import net.leviro.ringer.util.PhotoStore
 import java.util.Locale
 
 class VipAdapter(
@@ -40,6 +41,9 @@ class VipAdapter(
         val fgColor = ContextCompat.getColor(context, AVATAR_FGS[paletteIndex])
         ViewCompat.setBackgroundTintList(holder.b.txtAvatar, ColorStateList.valueOf(bgColor))
         holder.b.txtAvatar.setTextColor(fgColor)
+        val photo = PhotoStore.load(vip.photoPath, (AVATAR_DP * context.resources.displayMetrics.density).toInt())
+        holder.b.imgAvatar.setImageBitmap(photo)
+        holder.b.imgAvatar.visibility = if (photo != null) View.VISIBLE else View.GONE
 
         holder.b.txtName.text = vip.name
         holder.b.txtNumber.text = bidi.unicodeWrap(vip.number, TextDirectionHeuristicsCompat.LTR)
@@ -80,6 +84,8 @@ class VipAdapter(
     }
 
     private companion object {
+        /** Matches the 40dp avatar in item_vip.xml. */
+        const val AVATAR_DP = 40
         val AVATAR_BGS = intArrayOf(
             R.color.avatar_bg_1,
             R.color.avatar_bg_2,

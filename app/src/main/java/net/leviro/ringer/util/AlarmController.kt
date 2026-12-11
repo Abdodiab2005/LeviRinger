@@ -37,7 +37,8 @@ object AlarmController {
         val volumePercent: Int,
         val boostAlarm: Boolean,
         val showCard: Boolean,
-        val test: Boolean = false
+        val test: Boolean = false,
+        val photoPath: String? = null
     )
 
     private val handler = Handler(Looper.getMainLooper())
@@ -90,7 +91,7 @@ object AlarmController {
         vip.delaySeconds ?: prefs.alertDelaySeconds,
         vip.volumePercent ?: prefs.alertVolumePercent,
         vip.boostAlarmVolume ?: prefs.boostAlarmVolume,
-        vip.showCard ?: prefs.showAlertCard)
+        vip.showCard ?: prefs.showAlertCard, photoPath = vip.photoPath)
 
     fun onCallStateChanged(context: Context, state: String) = serialized {
         if (state !in listOf(TelephonyManager.EXTRA_STATE_RINGING,

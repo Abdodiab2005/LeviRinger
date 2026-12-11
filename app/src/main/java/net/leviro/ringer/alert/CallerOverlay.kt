@@ -26,6 +26,7 @@ import net.leviro.ringer.R
 import net.leviro.ringer.databinding.ViewCallerCardBinding
 import net.leviro.ringer.util.AlarmController
 import net.leviro.ringer.util.LocaleHelper
+import net.leviro.ringer.util.PhotoStore
 import net.leviro.ringer.util.Prefs
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -74,7 +75,7 @@ internal class CallerOverlay(private val service: Service) {
                 changeWindow("move") { windowManager.updateViewLayout(binding.root, params) }
             }
         }
-        card.bind(call.name, call.number, call.note, playing = true)
+        card.bind(call.name, call.number, call.note, call.photoPath, playing = true)
         binding.btnStop.setOnClickListener { AlarmController.stopGeneration(themed, call.generation) }
         card.relayout()
         if (!changeWindow("add") { windowManager.addView(card.view, params) }) return false
@@ -160,7 +161,7 @@ internal class CallerCard(
         }
     }
 
-    fun bind(name: String, number: String, note: String?, playing: Boolean) {
+    fun bind(name: String, number: String, note: String?, photoPath: String?, playing: Boolean) {
         val isolatedNumber = "\u2066$number\u2069"
         binding.txtName.text = when {
             name.isNotBlank() -> name
@@ -171,6 +172,9 @@ internal class CallerCard(
             .mapNotNull { word -> INITIAL.find(word)?.value }
             .joinToString("") { String(Character.toChars(Character.toUpperCase(it.codePointAt(0)))) }
             .ifEmpty { "?" }
+        val photo = PhotoStore.load(photoPath, dp(64))
+        binding.imgPhoto.setImageBitmap(photo)
+        binding.imgPhoto.isVisible = photo != null
         binding.txtNumber.text = isolatedNumber
         binding.txtNumber.isVisible = name.isNotBlank() && number.isNotBlank()
         binding.txtNote.text = note

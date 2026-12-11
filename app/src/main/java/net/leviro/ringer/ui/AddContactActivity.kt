@@ -2,16 +2,21 @@ package net.leviro.ringer.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.view.View
+import android.widget.ImageView
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.text.BidiFormatter
 import androidx.core.text.TextDirectionHeuristicsCompat
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.R as MaterialR
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
@@ -21,6 +26,7 @@ import net.leviro.ringer.db.Vip
 import net.leviro.ringer.db.VipDao
 import net.leviro.ringer.util.AlarmController
 import net.leviro.ringer.util.PhoneMatch
+import net.leviro.ringer.util.PhotoStore
 import net.leviro.ringer.util.Prefs
 import net.leviro.ringer.util.RingtoneStore
 import java.io.File
@@ -35,6 +41,8 @@ class AddContactActivity : BaseActivity() {
     private var editingId: Long = 0
     private var existing: Vip? = null
     private var pickedRingtonePath: String? = null
+    private var pickedPhotoPath: String? = null
+    private var saved = false
     private var startTime: String? = null
     private var endTime: String? = null
     private var volumePercent: Int? = null
@@ -50,6 +58,11 @@ class AddContactActivity : BaseActivity() {
     private val pickRingtone = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri -> uri?.let(::onRingtonePicked) }
+
+    // The system photo picker needs no storage permission.
+    private val pickPhoto = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri -> uri?.let(::onPhotoPicked) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -105,6 +118,14 @@ class AddContactActivity : BaseActivity() {
         refreshTimeButtons()
         setupOverrides(existing)
 
+        if (savedInstanceState?.containsKey(STATE_PHOTO) == true) {
+            pickedPhotoPath = savedInstanceState.getString(STATE_PHOTO)
+        }
+        showPhoto()
+        binding.imgPhoto.setOnClickListener { launchPhotoPicker() }
+        binding.btnPickPhoto.setOnClickListener { launchPhotoPicker() }
+        binding.btnRemovePhoto.setOnClickListener { replacePhoto(null) }
+
         binding.btnPickContact.setOnClickListener {
             pickContact.launch(
                 Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
@@ -133,6 +154,7 @@ class AddContactActivity : BaseActivity() {
             .setMessage(R.string.delete_message)
             .setPositiveButton(R.string.delete) { _, _ ->
                 dao.delete(vip.id)
+                PhotoStore.deleteIfOwned(this, vip.photoPath)
                 AlarmController.onConfigChanged(this)
                 finish()
             }
@@ -150,6 +172,7 @@ class AddContactActivity : BaseActivity() {
         endTime = vip.endTime
         pickedRingtonePath = vip.ringtonePath
         binding.txtRingtone.text = ringtoneLabel(vip.ringtonePath)
+        pickedPhotoPath = vip.photoPath
     }
 
     /** Each override starts from the Settings value, so a contact only differs where the user chose it. */
@@ -255,7 +278,8 @@ class AddContactActivity : BaseActivity() {
                 uri,
                 arrayOf(
                     ContactsContract.CommonDataKinds.Phone.NUMBER,
-                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                    ContactsContract.CommonDataKinds.Phone.PHOTO_URI
                 ),
                 null, null, null
             )?.use { c ->
@@ -270,11 +294,62 @@ class AddContactActivity : BaseActivity() {
                         binding.editName.setText(name)
                         binding.tilName.error = null
                     }
+                    // The phone contact's photo fills an empty photo, like the name.
+                    val photo = c.getString(2)
+                    if (photo != null && pickedPhotoPath == null) onPhotoPicked(Uri.parse(photo))
                 }
             }
         } catch (e: Exception) {
             Toast.makeText(this, R.string.contact_read_failed, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun launchPhotoPicker() =
+        pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+
+    private fun onPhotoPicked(uri: Uri) {
+        val path = PhotoStore.copyIn(this, uri)
+        if (path == null) {
+            Toast.makeText(this, R.string.photo_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        replacePhoto(path)
+    }
+
+    /** Swaps the shown photo. A replaced photo that the saved contact does not use is deleted. */
+    private fun replacePhoto(path: String?) {
+        if (pickedPhotoPath != existing?.photoPath) PhotoStore.deleteIfOwned(this, pickedPhotoPath)
+        pickedPhotoPath = path
+        showPhoto()
+    }
+
+    private fun showPhoto() {
+        val photo = PhotoStore.load(pickedPhotoPath, binding.imgPhoto.layoutParams.width)
+        if (photo != null) {
+            binding.imgPhoto.imageTintList = null
+            binding.imgPhoto.scaleType = ImageView.ScaleType.CENTER_CROP
+            binding.imgPhoto.setImageBitmap(photo)
+        } else {
+            binding.imgPhoto.imageTintList = ColorStateList.valueOf(MaterialColors.getColor(
+                binding.imgPhoto, MaterialR.attr.colorOnSecondaryContainer))
+            binding.imgPhoto.scaleType = ImageView.ScaleType.CENTER
+            binding.imgPhoto.setImageResource(R.drawable.ic_add_photo)
+        }
+        binding.btnPickPhoto.setText(if (photo != null) R.string.photo_change else R.string.photo_add)
+        binding.btnRemovePhoto.visibility = if (photo != null) View.VISIBLE else View.GONE
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PHOTO, pickedPhotoPath)
+    }
+
+    override fun onDestroy() {
+        // Leaving without Save drops a newly picked photo; the saved contact keeps its own.
+        if (isFinishing && !saved && pickedPhotoPath != existing?.photoPath) {
+            PhotoStore.deleteIfOwned(this, pickedPhotoPath)
+        }
+        super.onDestroy()
     }
 
     private fun onRingtonePicked(uri: Uri) {
@@ -376,7 +451,8 @@ class AddContactActivity : BaseActivity() {
             delaySeconds = delaySeconds,
             alertWhenRinging = binding.toggleRingAlso.override(),
             showCard = binding.toggleShowCard.override(),
-            boostAlarmVolume = binding.toggleBoost.override()
+            boostAlarmVolume = binding.toggleBoost.override(),
+            photoPath = pickedPhotoPath
         )
 
         if (editingId == 0L) {
@@ -385,10 +461,17 @@ class AddContactActivity : BaseActivity() {
             // If the original custom ringtone was swapped out, clean it up.
             val old = existing?.ringtonePath
             if (old != null && old != pickedRingtonePath) RingtoneStore.deleteIfOwned(this, old)
+            val oldPhoto = existing?.photoPath
+            if (oldPhoto != null && oldPhoto != pickedPhotoPath) PhotoStore.deleteIfOwned(this, oldPhoto)
             dao.update(vip)
         }
+        saved = true
         AlarmController.onConfigChanged(this)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
         finish()
+    }
+
+    private companion object {
+        const val STATE_PHOTO = "photo"
     }
 }

@@ -68,6 +68,7 @@ class AlertActivity : AppCompatActivity() {
             intent.getStringExtra(Const.EXTRA_NAME).orEmpty(),
             intent.getStringExtra(Const.EXTRA_NUMBER).orEmpty(),
             intent.getStringExtra(Const.EXTRA_NOTE),
+            intent.getStringExtra(Const.EXTRA_PHOTO),
             playing = AlarmController.playbackAllowed(generation)
         )
         card.relayout()

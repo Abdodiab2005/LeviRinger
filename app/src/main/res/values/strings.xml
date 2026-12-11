@@ -152,4 +152,10 @@
         <item quantity="other">%1$d custom overrides</item>
     </plurals>
     <string name="navigate_back">Back</string>
+    <!-- Caller photo -->
+    <string name="photo_add">Add photo</string>
+    <string name="photo_change">Change photo</string>
+    <string name="photo_remove">Remove photo</string>
+    <string name="photo_failed">This photo could not be used.</string>
+    <string name="photo_desc">Caller photo</string>
 </resources>

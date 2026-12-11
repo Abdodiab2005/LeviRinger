@@ -5,6 +5,7 @@ package net.leviro.ringer.db
  *
  * @param ringtonePath absolute path to a copied audio file in app-internal storage,
  *        or null to use the global default alarm sound.
+ * @param photoPath absolute path to the caller's photo in app-internal storage, or null for initials.
  * @param vibrateOnly vibrate without sound for this caller.
  * @param startTime / [endTime] optional "HH:mm" window when this caller may trigger the alert;
  *        both null means any time. A start later than the end crosses midnight.
@@ -26,5 +27,6 @@ data class Vip(
     val delaySeconds: Int? = null,
     val alertWhenRinging: Boolean? = null,
     val showCard: Boolean? = null,
-    val boostAlarmVolume: Boolean? = null
+    val boostAlarmVolume: Boolean? = null,
+    val photoPath: String? = null
 )

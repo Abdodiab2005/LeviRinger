@@ -26,7 +26,7 @@ normally, it stays quiet so you never hear two ringtones. Built by Leviro (levir
 4. The alert stops when you answer, decline or the caller hangs up, when you press **Stop alert**
    in the notification or on the caller card, when you press a volume key, when you pull down the
    notification shade, or after 3 minutes.
-5. The caller card shows the contact's name, number and note. With "Display over other apps"
+5. The caller card shows the contact's photo (or initials), name, number and note. With "Display over other apps"
    granted and the phone unlocked, it floats over the call screen like a caller-ID app. It starts
    at 28% of the screen height so it leaves the call notification's Answer and Decline buttons
    uncovered. Drag it up or down (it stays between 12% and 72% of the screen height) and it keeps
@@ -74,8 +74,8 @@ is active right now.
 
 ## Where things are configured
 
-- **Priority callers** (Home, +): name, number (typed or picked from contacts), note, own
-  ringtone, enabled, vibrate only, and an optional daily time window. Duplicate numbers are refused.
+- **Priority callers** (Home, +): name, number (typed or picked from contacts), photo (from the
+  photo picker, or the phone contact's photo when picked from contacts), note, own ringtone, enabled, vibrate only, and an optional daily time window. Duplicate numbers are refused.
   Each contact can also override the Settings defaults for volume (0 to 100%, with preview),
   delay (0 to 30 s), alert when the phone rings normally, caller card and raising the alarm
   volume. An override left on "Default" follows Settings.

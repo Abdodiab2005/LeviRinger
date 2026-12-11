@@ -88,6 +88,7 @@ class VipDao(context: Context) {
         put(DbHelper.COL_RING_ALSO, alertWhenRinging?.let { if (it) 1 else 0 })
         put(DbHelper.COL_SHOW_CARD, showCard?.let { if (it) 1 else 0 })
         put(DbHelper.COL_BOOST, boostAlarmVolume?.let { if (it) 1 else 0 })
+        put(DbHelper.COL_PHOTO, photoPath)
     }
 
     private fun Cursor.toVip(): Vip = Vip(
@@ -105,7 +106,8 @@ class VipDao(context: Context) {
         delaySeconds = getIntOrNull(DbHelper.COL_DELAY),
         alertWhenRinging = getIntOrNull(DbHelper.COL_RING_ALSO)?.let { it == 1 },
         showCard = getIntOrNull(DbHelper.COL_SHOW_CARD)?.let { it == 1 },
-        boostAlarmVolume = getIntOrNull(DbHelper.COL_BOOST)?.let { it == 1 }
+        boostAlarmVolume = getIntOrNull(DbHelper.COL_BOOST)?.let { it == 1 },
+        photoPath = getString(getColumnIndexOrThrow(DbHelper.COL_PHOTO))
     )
 
     private fun Cursor.getIntOrNull(column: String): Int? =

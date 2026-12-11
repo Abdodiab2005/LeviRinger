@@ -26,7 +26,8 @@ class DbHelper private constructor(context: Context) :
                 $COL_DELAY         INTEGER,
                 $COL_RING_ALSO     INTEGER,
                 $COL_SHOW_CARD     INTEGER,
-                $COL_BOOST         INTEGER
+                $COL_BOOST         INTEGER,
+                $COL_PHOTO         TEXT
             )
             """.trimIndent()
         )
@@ -46,11 +47,13 @@ class DbHelper private constructor(context: Context) :
                 db.execSQL("ALTER TABLE $TABLE ADD COLUMN $column INTEGER")
             }
         }
+        // v4: optional caller photo, a path in the app's private photo folder.
+        if (oldVersion < 4) db.execSQL("ALTER TABLE $TABLE ADD COLUMN $COL_PHOTO TEXT")
     }
 
     companion object {
         const val DB_NAME = "leviro_ringer.db"
-        const val DB_VERSION = 3
+        const val DB_VERSION = 4
 
         const val TABLE = "vips"
         const val COL_ID = "_id"
@@ -68,6 +71,7 @@ class DbHelper private constructor(context: Context) :
         const val COL_RING_ALSO = "alert_when_ringing"
         const val COL_SHOW_CARD = "show_card"
         const val COL_BOOST = "boost_alarm_volume"
+        const val COL_PHOTO = "photo"
 
         @Volatile
         private var instance: DbHelper? = null

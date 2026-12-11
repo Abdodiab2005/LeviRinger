@@ -15,6 +15,7 @@ object Const {
     const val EXTRA_NAME = "extra_name"
     const val EXTRA_NUMBER = "extra_number"
     const val EXTRA_NOTE = "extra_note"
+    const val EXTRA_PHOTO = "extra_photo" // path or null
     const val EXTRA_RINGTONE = "extra_ringtone" // path or null
 
     // Notification channels
