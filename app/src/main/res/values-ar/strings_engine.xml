@@ -2,5 +2,5 @@
     <string name="engine_stop_alert">إيقاف التنبيه</string>
     <string name="engine_waiting">يصدر التنبيه بعد %1$d ثانية</string>
     <string name="engine_alerting">تنبيه المكالمة ذات الأولوية نشط</string>
-    <string name="engine_volume_hint">توقف أزرار الصوت التنبيه عندما تكون هذه البطاقة محددة.</string>
+    <string name="engine_volume_hint">اضغط أي زر صوت لإيقاف التنبيه.</string>
 </resources>

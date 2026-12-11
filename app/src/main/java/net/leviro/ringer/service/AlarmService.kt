@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
@@ -33,6 +34,7 @@ class AlarmService : Service() {
     private var generation: Long? = null
     private var modernListener: TelephonyCallback? = null
     private var legacyListener: PhoneStateListener? = null
+    private var silenceWatch: AudioManager.AudioPlaybackCallback? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -67,6 +69,7 @@ class AlarmService : Service() {
                 fullScreen = call.showCard && Notifications.canUseFullScreenIntent(this),
                 channel = Const.CHANNEL_ALERT),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
+        watchSilencing(call.generation)
         vibrator = if (Build.VERSION.SDK_INT >= 31) {
             getSystemService(VibratorManager::class.java).defaultVibrator
         } else {
@@ -114,6 +117,32 @@ class AlarmService : Service() {
         }
     }
 
+    /**
+     * The alert notification loops a silent [Notifications.SILENCE_MARKER] sound. Android clears it
+     * on any volume key press (also while a call rings, when no app receives the key) and when the
+     * user opens the notification shade. Its end while this alert lives stops the alert. If Android
+     * never plays it (alarm volume 0, Do Not Disturb), nothing changes.
+     */
+    private fun watchSilencing(expected: Long) {
+        val audio = getSystemService(AudioManager::class.java)
+        val watch = object : AudioManager.AudioPlaybackCallback() {
+            var seen = false
+            override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
+                if (silenceWatch !== this) return
+                if (configs.any { Notifications.isSilenceMarker(it.audioAttributes) }) {
+                    seen = true
+                } else if (seen) {
+                    silenceWatch = null
+                    audio.unregisterAudioPlaybackCallback(this)
+                    AlarmController.stopGeneration(this@AlarmService, expected, "volume key or shade")
+                }
+            }
+        }
+        silenceWatch = watch
+        audio.registerAudioPlaybackCallback(watch, null)
+        watch.onPlaybackConfigChanged(audio.activePlaybackConfigurations)
+    }
+
     private fun registerCallListener(expected: Long) {
         val telephony = getSystemService(TelephonyManager::class.java)
         fun changed(state: Int) {
@@ -159,6 +188,8 @@ class AlarmService : Service() {
     /** Synchronous cleanup prevents an old service exit from touching a newer player's resources. */
     internal fun releaseAlert() {
         generation = null
+        silenceWatch?.let { getSystemService(AudioManager::class.java).unregisterAudioPlaybackCallback(it) }
+        silenceWatch = null
         val old = player
         player = null
         old?.setOnPreparedListener(null)

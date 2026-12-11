@@ -101,6 +101,7 @@ enum class SkipReason {
     CONTACT_DISABLED,
     OUTSIDE_GLOBAL_SCHEDULE,
     OUTSIDE_CONTACT_WINDOW,
+    ON_ANOTHER_CALL,
     PHONE_RINGS_NORMALLY,
     CALL_NOT_RINGING,
     MANUALLY_SILENCED
@@ -117,6 +118,8 @@ data class AlertInputs(
     val contactEnabled: Boolean,
     val globalSchedule: GlobalSchedule,
     val contactWindow: TimeWindow?,
+    /** The user is already on a phone or VoIP call; the new call only waits. */
+    val onAnotherCall: Boolean,
     val now: LocalDateTime,
     val audio: DeviceAudioState,
     val alertWhenRinging: Boolean,
@@ -137,6 +140,7 @@ object AlertRules {
         if (input.contactWindow != null && !input.contactWindow.contains(minute)) {
             return AlertDecision.Skip(SkipReason.OUTSIDE_CONTACT_WINDOW)
         }
+        if (input.onAnotherCall) return AlertDecision.Skip(SkipReason.ON_ANOTHER_CALL)
         if (!needsSpecialAlert(input.audio, input.alertWhenRinging)) {
             return AlertDecision.Skip(SkipReason.PHONE_RINGS_NORMALLY)
         }

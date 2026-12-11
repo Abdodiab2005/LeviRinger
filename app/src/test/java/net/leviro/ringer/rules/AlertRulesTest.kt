@@ -16,6 +16,7 @@ class AlertRulesTest {
         contactEnabled = true,
         globalSchedule = GlobalSchedule(enabled = false, window = null),
         contactWindow = null,
+        onAnotherCall = false,
         now = LocalDateTime.of(2026, 1, 5, 12, 0),
         audio = DeviceAudioState(RingerState.NORMAL, interruptionFilterAll = true, ringVolumeZero = false),
         alertWhenRinging = false,
@@ -172,6 +173,23 @@ class AlertRulesTest {
         assertEquals(
             AlertDecision.Skip(SkipReason.OUTSIDE_CONTACT_WINDOW),
             AlertRules.evaluate(baseInput().copy(contactWindow = TimeWindow(9 * 60, 10 * 60)))
+        )
+    }
+
+    @Test
+    fun onAnotherCallSkipsEvenWhenAlertingWhileRinging() {
+        assertEquals(
+            AlertDecision.Skip(SkipReason.ON_ANOTHER_CALL),
+            AlertRules.evaluate(baseInput().copy(alertWhenRinging = true, onAnotherCall = true))
+        )
+    }
+
+    @Test
+    fun onAnotherCallWinsOverSilentPhone() {
+        val silent = DeviceAudioState(RingerState.SILENT, interruptionFilterAll = false, ringVolumeZero = true)
+        assertEquals(
+            AlertDecision.Skip(SkipReason.ON_ANOTHER_CALL),
+            AlertRules.evaluate(baseInput().copy(audio = silent, onAnotherCall = true))
         )
     }
 

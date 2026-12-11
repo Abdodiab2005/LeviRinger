@@ -111,13 +111,13 @@ object AlarmController {
         }
     }
 
-    fun stop(context: Context) = serialized {
+    fun stop(context: Context, cause: String = "user Stop") = serialized {
         manuallySilenced = true
-        finish(context.applicationContext, "user Stop")
+        finish(context.applicationContext, cause)
     }
 
-    internal fun stopGeneration(context: Context, expected: Long) = serialized {
-        if (call?.generation == expected) stop(context)
+    internal fun stopGeneration(context: Context, expected: Long, cause: String = "user Stop") = serialized {
+        if (call?.generation == expected) stop(context, cause)
     }
 
     fun triggerTest(context: Context) = serialized {
@@ -275,6 +275,9 @@ object AlarmController {
             globalSchedule = GlobalSchedule(prefs.scheduleEnabled,
                 TimeWindow.parse(prefs.scheduleStart, prefs.scheduleEnd), prefs.scheduleDays),
             contactWindow = TimeWindow.parse(vip?.startTime, vip?.endTime),
+            // OFFHOOK before this call rang covers a process that missed the audio-mode change.
+            onAnotherCall = DeviceAudio.inCall(context) ||
+                latestCallState == TelephonyManager.EXTRA_STATE_OFFHOOK,
             now = LocalDateTime.now(), audio = DeviceAudio.read(context),
             alertWhenRinging = vip?.alertWhenRinging ?: prefs.alertWhenRinging, callRinging = ringing,
             manuallySilenced = manuallySilenced))

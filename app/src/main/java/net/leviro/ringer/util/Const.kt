@@ -18,7 +18,10 @@ object Const {
     const val EXTRA_RINGTONE = "extra_ringtone" // path or null
 
     // Notification channels
-    const val CHANNEL_ALERT = "leviro_vip_alert"     // high importance, full-screen intent
+    // High importance, full-screen intent, looping silent sound (see Notifications.SILENCE_MARKER).
+    // A channel's sound is fixed at creation, so the id changed when the sound was added.
+    const val CHANNEL_ALERT = "leviro_vip_alert_v2"
+    const val CHANNEL_ALERT_OLD = "leviro_vip_alert"
     const val CHANNEL_SERVICE = "leviro_fgs"         // low importance, foreground-service status
 
     // Notification ids

@@ -18,13 +18,14 @@ normally, it stays quiet so you never hear two ringtones. Built by Leviro (levir
 2. If the caller matches, the rules decide: app enabled, contact enabled, global active hours
    and weekdays, the contact's own time window, and the phone's sound state. With the ringer on
    NORMAL, ring volume above 0 and no Do Not Disturb, nothing extra plays (unless you turn on
-   "Also alert when the phone rings normally").
+   "Also alert when the phone rings normally"). While you are already on a phone or VoIP call,
+   a priority caller only gets the normal call-waiting tone: no alert plays.
 3. A short foreground service waits the configured delay (0 to 30 s), checks everything again,
    confirms the call is still ringing, then plays your sound on the **alarm stream**
    (`USAGE_ALARM`) at your chosen volume, with vibration.
 4. The alert stops when you answer, decline or the caller hangs up, when you press **Stop alert**
-   in the notification or on the caller card, when you press a volume key while the caller card
-   is focused, or after 3 minutes.
+   in the notification or on the caller card, when you press a volume key, when you pull down the
+   notification shade, or after 3 minutes.
 
 ## Build
 
@@ -85,8 +86,13 @@ is active right now.
   may hear both the ringtone and the alert.
 - Loudness follows your volume slider and the phone's alarm volume. With the alarm volume at 0
   the alert is silent unless "Raise alarm volume" is on.
-- Volume keys stop the alert only while Leviro's caller card has focus. When the phone's own
-  call screen has focus, the phone handles the keys; use **Stop alert** in the notification.
+- Android gives volume keys to no app while a call rings; it only silences the ringer and the
+  current notification sound. Leviro's alert notification loops a silent sound, and the alert
+  stops when Android clears it. Android clears it for any volume key and when the notification
+  shade opens. If Android does not play that sound (alarm volume 0, a Do Not Disturb mode that
+  blocks alarms, alert notifications turned off), use **Stop alert**.
+- If you hang up your first call while a priority caller is still waiting, no alert starts for
+  that waiting call.
 - Hidden or private caller IDs cannot be matched. Saved contacts need the Contacts permission.
 - Force-stopping the app, battery optimization, or aggressive phone-maker battery settings can
   prevent alerts. Behavior differs between manufacturers and Android versions.

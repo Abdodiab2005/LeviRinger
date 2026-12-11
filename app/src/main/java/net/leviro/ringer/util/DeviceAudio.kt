@@ -22,4 +22,14 @@ object DeviceAudio {
             audio.getStreamVolume(AudioManager.STREAM_RING) == 0
         )
     }
+
+    /**
+     * True while a phone or VoIP call holds the audio mode. Android's own notification code uses
+     * the same test; a waiting second call does not change the mode, so it stays true.
+     */
+    fun inCall(context: Context): Boolean =
+        context.getSystemService(AudioManager::class.java).mode in IN_CALL_MODES
+
+    private val IN_CALL_MODES = setOf(AudioManager.MODE_IN_CALL, AudioManager.MODE_IN_COMMUNICATION,
+        AudioManager.MODE_CALL_REDIRECT, AudioManager.MODE_COMMUNICATION_REDIRECT)
 }
